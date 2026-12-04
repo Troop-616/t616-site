@@ -1,12 +1,4 @@
 events:
-- title: Troop Meeting (EBS)
-  badge: Meeting
-  date: EBS
-  description: Join us for Troop Meeting (EBS). Log in to TroopWebHost for full details
-    and sign-up.
-  location: See TroopWebHost for location details
-  image: ''
-  source_url: https://www.TroopWebHost.org/Index.aspx?Application_ID=3588
 - title: Troop Hike - Daley Ranch
   badge: Hike
   date: Dec 6 2026 8:00AM
@@ -44,6 +36,14 @@ events:
   date: Dec 19 2026 8:00AM
   description: Join us for Wreaths Across America. Log in to TroopWebHost for full
     details and sign-up.
+  location: See TroopWebHost for location details
+  image: ''
+  source_url: https://www.TroopWebHost.org/Index.aspx?Application_ID=3588
+- title: National Youth Leadership Training (NYLT) - Winter Session
+  badge: Event
+  date: NYLT
+  description: Join us for National Youth Leadership Training (NYLT) - Winter Session.
+    Log in to TroopWebHost for full details and sign-up.
   location: See TroopWebHost for location details
   image: ''
   source_url: https://www.TroopWebHost.org/Index.aspx?Application_ID=3588
