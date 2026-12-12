@@ -1,12 +1,4 @@
 events:
-- title: Minecraft Night with AOL Scouts
-  badge: Event
-  date: Dec 11 2026 6:30PM
-  description: Join us for Minecraft Night with AOL Scouts. Log in to TroopWebHost
-    for full details and sign-up.
-  location: See TroopWebHost for location details
-  image: ''
-  source_url: https://www.TroopWebHost.org/Index.aspx?Application_ID=3588
 - title: Broom-ball
   badge: Event
   date: Dec 18 2026 11:00PM
@@ -43,6 +35,14 @@ events:
   badge: Event
   date: Jan 10 2027 1:00PM
   description: Join us for Open House Troop Field Days for AOL Scouts. Log in to TroopWebHost
+    for full details and sign-up.
+  location: See TroopWebHost for location details
+  image: ''
+  source_url: https://www.TroopWebHost.org/Index.aspx?Application_ID=3588
+- title: Death Valley Campout– MLK Holiday Weekend
+  badge: Campout
+  date: Jan 16, 2027
+  description: Join us for Death Valley Campout– MLK Holiday Weekend. Log in to TroopWebHost
     for full details and sign-up.
   location: See TroopWebHost for location details
   image: ''
