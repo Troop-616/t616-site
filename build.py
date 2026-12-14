@@ -26,6 +26,9 @@ SRC_CSS = BASE_DIR / "style.css"
 DEST_ASSETS = OUTPUT_DIR / "assets"
 DEST_CSS = OUTPUT_DIR / "style.css"
 
+# Public address of the live site, used for absolute URLs in sitemap.xml and robots.txt
+SITE_URL = "https://t616.org"
+
 pages = [
     {
         "filename": "index.html",
@@ -56,6 +59,18 @@ pages = [
         "title": "Eagle Scout Stories",
         "active_key": "eagle_active",
         "body_file": "t616-eagle-scout-stories.body.html"
+    },
+    {
+        # Served by GitHub Pages for any missing URL (including old GoDaddy URLs
+        # like /photos, /contact-us and /members). Because it can be served at any
+        # path depth, <base href="/"> makes its relative links resolve from the
+        # site root. Not listed in the nav or the sitemap.
+        "filename": "404.html",
+        "title": "Page Not Found",
+        "active_key": "",
+        "body_file": "404.body.html",
+        "base_href": "/",
+        "in_sitemap": False
     }
 ]
 
@@ -210,6 +225,33 @@ def copy_static_resources():
         print("Copied assets/ to docs/")
     else:
         print("Warning: assets/ folder not found in root.")
+
+def write_seo_files():
+    """Write robots.txt and sitemap.xml to docs/ from the pages list."""
+    urls = []
+    for page in pages:
+        if not page.get("in_sitemap", True):
+            continue
+        path = "" if page["filename"] == "index.html" else page["filename"]
+        urls.append(f"{SITE_URL}/{path}")
+
+    entries = "\n".join(f"  <url><loc>{html.escape(u)}</loc></url>" for u in urls)
+    sitemap = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{entries}\n"
+        "</urlset>\n"
+    )
+    (OUTPUT_DIR / "sitemap.xml").write_text(sitemap, encoding="utf-8")
+
+    robots = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "\n"
+        f"Sitemap: {SITE_URL}/sitemap.xml\n"
+    )
+    (OUTPUT_DIR / "robots.txt").write_text(robots, encoding="utf-8")
+    print(f"Wrote docs/sitemap.xml ({len(urls)} URLs) and docs/robots.txt")
 
 def verify_links(fail_on_broken=False):
     """
@@ -450,6 +492,10 @@ def build_site(fail_on_broken=False):
             else:
                 header = header.replace(f"{{{{{key}}}}}", "")
 
+        # Pages served at arbitrary paths (404.html) need a <base> so relative links work
+        if page.get("base_href"):
+            header = header.replace("<head>\n", f'<head>\n  <base href="{page["base_href"]}">\n', 1)
+
         # Merge content
         full_html = header + "\n" + body_content + "\n" + footer_template
 
@@ -458,6 +504,8 @@ def build_site(fail_on_broken=False):
             f.write(full_html)
 
         print(f"Built: docs/{page['filename']}")
+
+    write_seo_files()
 
     # Run the verification step automatically
     verify_links(fail_on_broken=fail_on_broken)
