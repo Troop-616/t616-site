@@ -46,7 +46,7 @@ jobs:
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: ./docs
+          path: ./_site
 
   # Deployment job
   deploy:

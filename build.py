@@ -16,7 +16,7 @@ BASE_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = BASE_DIR / "templates"
 PAGES_DIR = BASE_DIR / "pages"
 CONTENT_DIR = BASE_DIR / "content"
-OUTPUT_DIR = BASE_DIR / "docs"
+OUTPUT_DIR = BASE_DIR / "_site"
 
 # Source paths
 SRC_ASSETS = BASE_DIR / "assets"
@@ -25,6 +25,9 @@ SRC_CSS = BASE_DIR / "style.css"
 # Destination paths
 DEST_ASSETS = OUTPUT_DIR / "assets"
 DEST_CSS = OUTPUT_DIR / "style.css"
+
+# Public address of the live site, used for absolute URLs in sitemap.xml and robots.txt
+SITE_URL = "https://t616.org"
 
 pages = [
     {
@@ -56,6 +59,18 @@ pages = [
         "title": "Eagle Scout Stories",
         "active_key": "eagle_active",
         "body_file": "t616-eagle-scout-stories.body.html"
+    },
+    {
+        # Served by GitHub Pages for any missing URL (including old GoDaddy URLs
+        # like /photos, /contact-us and /members). Because it can be served at any
+        # path depth, <base href="/"> makes its relative links resolve from the
+        # site root. Not listed in the nav or the sitemap.
+        "filename": "404.html",
+        "title": "Page Not Found",
+        "active_key": "",
+        "body_file": "404.body.html",
+        "base_href": "/",
+        "in_sitemap": False
     }
 ]
 
@@ -194,26 +209,53 @@ def render_event_cards(events):
 
 
 def copy_static_resources():
-    # Ensure docs directory exists
+    # Ensure _site directory exists
     OUTPUT_DIR.mkdir(exist_ok=True)
 
-    # Copy style.css to docs/
+    # Copy style.css to _site/
     if SRC_CSS.exists():
         shutil.copy2(SRC_CSS, DEST_CSS)
-        print("Copied style.css to docs/")
+        print("Copied style.css to _site/")
     else:
         print("Warning: style.css not found in root.")
 
-    # Copy assets/ to docs/
+    # Copy assets/ to _site/
     if SRC_ASSETS.exists():
         shutil.copytree(SRC_ASSETS, DEST_ASSETS, dirs_exist_ok=True)
-        print("Copied assets/ to docs/")
+        print("Copied assets/ to _site/")
     else:
         print("Warning: assets/ folder not found in root.")
 
+def write_seo_files():
+    """Write robots.txt and sitemap.xml to _site/ from the pages list."""
+    urls = []
+    for page in pages:
+        if not page.get("in_sitemap", True):
+            continue
+        path = "" if page["filename"] == "index.html" else page["filename"]
+        urls.append(f"{SITE_URL}/{path}")
+
+    entries = "\n".join(f"  <url><loc>{html.escape(u)}</loc></url>" for u in urls)
+    sitemap = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{entries}\n"
+        "</urlset>\n"
+    )
+    (OUTPUT_DIR / "sitemap.xml").write_text(sitemap, encoding="utf-8")
+
+    robots = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "\n"
+        f"Sitemap: {SITE_URL}/sitemap.xml\n"
+    )
+    (OUTPUT_DIR / "robots.txt").write_text(robots, encoding="utf-8")
+    print(f"Wrote _site/sitemap.xml ({len(urls)} URLs) and _site/robots.txt")
+
 def verify_links(fail_on_broken=False):
     """
-    Scans the compiled HTML files inside docs/ to verify that all relative local links
+    Scans the compiled HTML files inside _site/ to verify that all relative local links
     (like styles, other html pages, and documents in assets/) resolve to actual files.
     """
     broken_links = 0
@@ -242,7 +284,7 @@ def verify_links(fail_on_broken=False):
             link_path = OUTPUT_DIR / clean_link
 
             if not link_path.exists():
-                print(f"  ❌ BROKEN LINK in docs/{page['filename']}: {link}")
+                print(f"  ❌ BROKEN LINK in _site/{page['filename']}: {link}")
                 broken_links += 1
 
     if broken_links > 0:
@@ -384,7 +426,7 @@ def check_security_attributes(fail_on_broken=False):
         for match in tag_pattern.finditer(content):
             tag = match.group(0)
             if 'target="_blank"' in tag and 'noopener' not in tag:
-                print(f"  ❌ MISSING rel=\"noopener noreferrer\" in docs/{page['filename']}: {tag[:120]}")
+                print(f"  ❌ MISSING rel=\"noopener noreferrer\" in _site/{page['filename']}: {tag[:120]}")
                 issues += 1
 
     if issues > 0:
@@ -450,6 +492,10 @@ def build_site(fail_on_broken=False):
             else:
                 header = header.replace(f"{{{{{key}}}}}", "")
 
+        # Pages served at arbitrary paths (404.html) need a <base> so relative links work
+        if page.get("base_href"):
+            header = header.replace("<head>\n", f'<head>\n  <base href="{page["base_href"]}">\n', 1)
+
         # Merge content
         full_html = header + "\n" + body_content + "\n" + footer_template
 
@@ -457,7 +503,9 @@ def build_site(fail_on_broken=False):
         with open(output_path, 'w', encoding='utf-8') as f:
             f.write(full_html)
 
-        print(f"Built: docs/{page['filename']}")
+        print(f"Built: _site/{page['filename']}")
+
+    write_seo_files()
 
     # Run the verification step automatically
     verify_links(fail_on_broken=fail_on_broken)
