@@ -16,7 +16,7 @@ BASE_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = BASE_DIR / "templates"
 PAGES_DIR = BASE_DIR / "pages"
 CONTENT_DIR = BASE_DIR / "content"
-OUTPUT_DIR = BASE_DIR / "docs"
+OUTPUT_DIR = BASE_DIR / "_site"
 
 # Source paths
 SRC_ASSETS = BASE_DIR / "assets"
@@ -209,25 +209,25 @@ def render_event_cards(events):
 
 
 def copy_static_resources():
-    # Ensure docs directory exists
+    # Ensure _site directory exists
     OUTPUT_DIR.mkdir(exist_ok=True)
 
-    # Copy style.css to docs/
+    # Copy style.css to _site/
     if SRC_CSS.exists():
         shutil.copy2(SRC_CSS, DEST_CSS)
-        print("Copied style.css to docs/")
+        print("Copied style.css to _site/")
     else:
         print("Warning: style.css not found in root.")
 
-    # Copy assets/ to docs/
+    # Copy assets/ to _site/
     if SRC_ASSETS.exists():
         shutil.copytree(SRC_ASSETS, DEST_ASSETS, dirs_exist_ok=True)
-        print("Copied assets/ to docs/")
+        print("Copied assets/ to _site/")
     else:
         print("Warning: assets/ folder not found in root.")
 
 def write_seo_files():
-    """Write robots.txt and sitemap.xml to docs/ from the pages list."""
+    """Write robots.txt and sitemap.xml to _site/ from the pages list."""
     urls = []
     for page in pages:
         if not page.get("in_sitemap", True):
@@ -251,11 +251,11 @@ def write_seo_files():
         f"Sitemap: {SITE_URL}/sitemap.xml\n"
     )
     (OUTPUT_DIR / "robots.txt").write_text(robots, encoding="utf-8")
-    print(f"Wrote docs/sitemap.xml ({len(urls)} URLs) and docs/robots.txt")
+    print(f"Wrote _site/sitemap.xml ({len(urls)} URLs) and _site/robots.txt")
 
 def verify_links(fail_on_broken=False):
     """
-    Scans the compiled HTML files inside docs/ to verify that all relative local links
+    Scans the compiled HTML files inside _site/ to verify that all relative local links
     (like styles, other html pages, and documents in assets/) resolve to actual files.
     """
     broken_links = 0
@@ -284,7 +284,7 @@ def verify_links(fail_on_broken=False):
             link_path = OUTPUT_DIR / clean_link
 
             if not link_path.exists():
-                print(f"  ❌ BROKEN LINK in docs/{page['filename']}: {link}")
+                print(f"  ❌ BROKEN LINK in _site/{page['filename']}: {link}")
                 broken_links += 1
 
     if broken_links > 0:
@@ -426,7 +426,7 @@ def check_security_attributes(fail_on_broken=False):
         for match in tag_pattern.finditer(content):
             tag = match.group(0)
             if 'target="_blank"' in tag and 'noopener' not in tag:
-                print(f"  ❌ MISSING rel=\"noopener noreferrer\" in docs/{page['filename']}: {tag[:120]}")
+                print(f"  ❌ MISSING rel=\"noopener noreferrer\" in _site/{page['filename']}: {tag[:120]}")
                 issues += 1
 
     if issues > 0:
@@ -503,7 +503,7 @@ def build_site(fail_on_broken=False):
         with open(output_path, 'w', encoding='utf-8') as f:
             f.write(full_html)
 
-        print(f"Built: docs/{page['filename']}")
+        print(f"Built: _site/{page['filename']}")
 
     write_seo_files()
 

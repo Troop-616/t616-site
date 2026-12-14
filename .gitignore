@@ -16,7 +16,7 @@ __pycache__/
 *.log
 
 # Compiled site folder
-docs/
+_site/
 .venv/
 
 # Python packaging/build directories

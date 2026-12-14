@@ -1,51 +1,54 @@
 # Boy Scout Troop 616 Website
 
-Welcome to the official repository for the Troop 616 public website! This site is designed to be lightweight, responsive, and completely self-contained. It serves as a beautiful front page to welcome prospective families, while linking directly to **TroopWebHost (TWH)** for member management, the calendar, and photo archives.
+Welcome to the official repository for the Troop 616 public website! This site is designed to be lightweight, responsive, and completely self-contained. It serves as a beautiful front page to welcome prospective families, while linking directly to **TroopWebHost (TWH)** for member logins, the calendar, the photo gallery, and the Contact Us form.
 
-This codebase is built using **Vanilla HTML and CSS** (no heavy frameworks like React, Node, or Vite) making it extremely fast, easy to learn, and 100% free to host.
+This codebase is built using **vanilla HTML, CSS, and a little JavaScript** (no heavy frameworks like React, Node, or Vite), making it extremely fast, easy to learn, and 100% free to host.
 
 ---
 
 ## 📂 Project Structure
 
-To keep the repository clean, the source files are kept in the root, and the compiled site output goes into the **`docs/`** folder. The `docs/` folder is what is actually hosted on the internet!
+The source files live in the repository, and `build.py` compiles them into the **`_site/`** folder, which is what GitHub Pages publishes. `_site/` is generated on every build and is not committed.
 
 ```
-t616-static/ (Git Root)
+t616-site/ (Git Root)
 ├── build.py                # Python compiler (run this to build pages)
-├── style.css               # Source global stylesheet (styles pages & layout)
-├── .gitignore              # Tells git to ignore cache files
-├── .cursorrules            # Instructions for AI assistants (like Cursor/Copilot)
+├── style.css               # Global stylesheet
+├── AGENTS.md               # Instructions for AI assistants (Claude, Cursor, Copilot, ...)
+├── CLAUDE.md               # Points to AGENTS.md
+├── pyproject.toml, uv.lock # Python dependencies (managed with uv)
 │
-├── content/                # Dynamic Data Files (Auto-updated from TroopWebHost)
-│   ├── events.yaml         # Sync'ed upcoming events
-│   └── highlights.yaml     # Sync'ed past adventure photos
+├── docs/                   # Documentation for people
+│   ├── WEBADMIN_GUIDE.md   # Scout Webadmin handoff & reference guide
+│   ├── CUSTOM_DOMAIN_SETUP.md # Pointing t616.org at this site
+│   └── TODO.md             # Project backlog
 │
-├── src/                    # Python Source Files
-│   └── t616_site/          # Main project package
-│       ├── __init__.py     # Declares the package namespace
-│       └── sync_twh_events.py # Playwright sync script to scrape TroopWebHost
+├── content/                # Data files (auto-updated from TroopWebHost)
+│   ├── events.yaml         # Upcoming events
+│   └── highlights.yaml     # Past adventure photos
 │
-├── templates/              # Shared Layout Templates
+├── src/t616_site/          # Python package
+│   └── sync_twh_events.py  # Playwright script that syncs events from TroopWebHost
+│
+├── templates/              # Shared layout
 │   ├── header.html         # Top navigation and logo (edit here to change menus)
-│   └── footer.html         # Bottom directory, meeting schedule, and copyright
+│   └── footer.html         # Footer links, meeting schedule, copyright
 │
-├── pages/                  # Page-specific Body Content (EDIT THESE!)
+├── pages/                  # Page body content (EDIT THESE!)
 │   ├── index.body.html
 │   ├── about-us.body.html
 │   ├── resources.body.html
 │   ├── links.body.html
-│   └── t616-eagle-scout-stories.body.html
+│   ├── t616-eagle-scout-stories.body.html
+│   └── 404.body.html       # "Page Not Found" page
 │
-├── assets/                 # Source Media Assets (images & documents)
+├── assets/                 # Images and documents
 │   ├── images/             # Logos, banner photos, and icons
-│   └── downloads/          # Patrol planners, checklists, merit badge guides
+│   └── downloads/          # Planners, checklists, guides (lowercase_snake_case names)
 │
-└── docs/                   # COMPILED/HOSTED DIRECTORY (Auto-updated by build.py)
-    ├── index.html          # Main HTML pages merged with headers & footers
-    ├── about-us.html       # ...
-    ├── style.css           # Automatically copied by compiler
-    └── assets/             # Automatically copied by compiler
+├── .github/workflows/      # deploy.yml (build + publish), sync_events.yml (daily sync)
+│
+└── _site/                  # GENERATED website output (not committed, never edit)
 ```
 
 ---
@@ -61,7 +64,7 @@ Before making edits locally, set up the project dependencies in your terminal:
 uv sync
 
 # Option B: Using standard Python (Fallback)
-python3 -m pip install pyyaml
+python3 -m pip install pyyaml beautifulsoup4
 ```
 
 ### Step 1: Make your changes
@@ -69,7 +72,7 @@ python3 -m pip install pyyaml
 * **To change the logo or the navigation menu**: Edit `templates/header.html`.
 * **To change the meeting times or footer links**: Edit `templates/footer.html`.
 * **To update styles (colors, fonts, layout)**: Edit `style.css` in the root.
-* **To add a new document to download**: Drop the file in the root `assets/downloads/` and link to it in `pages/resources.body.html` using `<a href="assets/downloads/filename.pdf">Download</a>`.
+* **To add a new document to download**: Drop the file in the root `assets/downloads/` with a descriptive lowercase_snake_case name and link to it in `pages/resources.body.html` (see the template in `AGENTS.md`).
 
 ### Step 2: Compile the pages (locally for testing)
 After saving your changes, open your terminal, navigate to this folder, and run:
@@ -80,12 +83,18 @@ uv run build.py
 # Fallback (standard Python):
 python3 build.py
 ```
-This will merge your body content with templates and save them inside the `docs/` folder, and check for any broken local links. *Note: You never need to edit files in `docs/` directly.*
+This merges your body content with the templates, saves the result in the `_site/` folder (along with `404.html`, `robots.txt`, and `sitemap.xml`), and then runs automatic checks:
+* **Broken links**: every local link and image must point to a real file.
+* **Privacy (PII)**: flags phone numbers and personal email addresses.
+* **File sizes**: images max 3 MB, PDFs/documents max 15 MB.
+* **Link safety**: links that open in a new tab must include `rel="noopener noreferrer"`.
+
+Add `--fail-on-broken` (as the deploy does) to make any problem stop the build. *Note: Never edit files in `_site/` directly; they are regenerated on every build.*
 
 ### Step 3: Preview locally
 You can preview your changes exactly as they will look on the internet by starting a local web server:
 ```bash
-python3 -m http.server 8000 --directory docs
+python3 -m http.server 8000 --directory _site
 ```
 Then, open your web browser and go to `http://localhost:8000`. Press `Ctrl + C` in the terminal to stop the server when done.
 
@@ -133,8 +142,17 @@ If you need to force an immediate sync of events/photos, you can run the sync sc
 
 ## 🚀 Hosting & Automated Deployment
 
-This website is hosted on **GitHub Pages** and is automatically built and deployed via **GitHub Actions** on every push to the `main` branch.
+This website is hosted on **GitHub Pages** and is automatically built and deployed by **GitHub Actions** (`deploy.yml`) on every push to the `main` branch, and after each daily event sync that finds changes. If the build's checks fail, the deploy stops and the last good version stays live.
 
-**Live site:** https://troop-616.github.io/t616-site/
+The custom domain is configured in the repository's **Settings → Pages** (not with a `CNAME` file). Any unknown URL, including old links from the previous GoDaddy site such as `/photos` or `/members`, shows the custom "Page Not Found" page, which points visitors to TroopWebHost.
 
-For a detailed walkthrough on setting up local environments, using AI assistants, and completing the 6-month Webadmin role transition, see the [Scout Webadmin Handoff & Reference Guide](WEBADMIN_GUIDE.md).
+**Live site:** https://troop-616.github.io/t616-site/ (moving to https://t616.org; see [docs/CUSTOM_DOMAIN_SETUP.md](docs/CUSTOM_DOMAIN_SETUP.md))
+
+---
+
+## 📚 Documentation
+
+* **[Scout Webadmin Handoff & Reference Guide](docs/WEBADMIN_GUIDE.md)**: setting up your computer, using AI assistants, and the 6-month Webadmin handoff checklist.
+* **[Custom Domain Setup](docs/CUSTOM_DOMAIN_SETUP.md)**: moving `t616.org` from GoDaddy's site builder to this site.
+* **[Project Backlog](docs/TODO.md)**: content and admin tasks anyone can pick up.
+* **[AGENTS.md](AGENTS.md)**: the rules AI assistants (Claude Code, Cursor, Copilot, and others) follow in this repository. AI editors read it automatically.

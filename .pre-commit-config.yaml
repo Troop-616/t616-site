@@ -53,7 +53,7 @@ repos:
         exclude: package.lock.json
 
   # ── Build verification ─────────────────────────────────────────────────────
-  # Runs build.py after staging, ensuring the generated docs/ is always fresh
+  # Runs build.py after staging, ensuring the generated _site/ is always fresh
   # and free of broken links, PII, and oversized assets before committing.
   - repo: local
     hooks:
