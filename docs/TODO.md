@@ -11,9 +11,8 @@ These tasks are great for Scout Webadmins, Historians, or any Scout looking to c
 - [ ] **Update the "Best Campouts" Presentation (PDF)**
   * **File**: `assets/downloads/best_campouts_presentation.pdf`
   * **Goal**: Update the PDF slideshow with photos and summaries of recent high-adventure trips (e.g. Kernville, Philmont, Emerald Bay). Keep file size under 15MB.
-- [ ] **Update the Advancement Requirements Guide**
-  * **Files**: `pages/resources.body.html`, `assets/downloads/advancement_2024.pdf`
-  * **Goal**: Update the advancement resources, links, and PDF files to align with the latest BSA Rank Requirements.
+- [x] **Update the Advancement Requirements Guide**
+  * **Done (2026-12-13)**: `pages/resources.body.html` now links to the troop's "Guide To Advancement" page on TroopWebHost instead of the 2024 PDF, so updates happen there.
 - [ ] **Add More Eagle Scout Stories**
   * **File**: `pages/t616-eagle-scout-stories.body.html`
   * **Goal**: Interview recent Eagle Scouts from the troop, write up their service projects, and add their bios and photos to the Eagle Stories page.
