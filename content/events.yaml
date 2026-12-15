@@ -23,19 +23,19 @@ events:
   location: See TroopWebHost for location details
   image: ''
   source_url: https://www.TroopWebHost.org/Index.aspx?Application_ID=3588
-- title: Troop Hike - January (Placeholder)
-  badge: Hike
-  date: Placeholder
-  description: Join us for Troop Hike - January (Placeholder). Log in to TroopWebHost
-    for full details and sign-up.
-  location: See TroopWebHost for location details
-  image: ''
-  source_url: https://www.TroopWebHost.org/Index.aspx?Application_ID=3588
 - title: Open House Troop Field Days for AOL Scouts
   badge: Event
   date: Jan 10 2027 1:00PM
   description: Join us for Open House Troop Field Days for AOL Scouts. Log in to TroopWebHost
     for full details and sign-up.
+  location: See TroopWebHost for location details
+  image: ''
+  source_url: https://www.TroopWebHost.org/Index.aspx?Application_ID=3588
+- title: Troop Hike - Miramar Lake
+  badge: Hike
+  date: Jan 10 2027 3:00PM
+  description: Join us for Troop Hike - Miramar Lake. Log in to TroopWebHost for full
+    details and sign-up.
   location: See TroopWebHost for location details
   image: ''
   source_url: https://www.TroopWebHost.org/Index.aspx?Application_ID=3588
