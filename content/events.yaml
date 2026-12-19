@@ -1,12 +1,4 @@
 events:
-- title: Broom-ball
-  badge: Event
-  date: Dec 18 2026 11:00PM
-  description: Join us for Broom-ball. Log in to TroopWebHost for full details and
-    sign-up.
-  location: See TroopWebHost for location details
-  image: ''
-  source_url: https://www.TroopWebHost.org/Index.aspx?Application_ID=3588
 - title: Wreaths Across America
   badge: Event
   date: Dec 19 2026 8:00AM
@@ -44,6 +36,14 @@ events:
   date: Jan 16, 2027
   description: Join us for Death Valley Campout– MLK Holiday Weekend. Log in to TroopWebHost
     for full details and sign-up.
+  location: See TroopWebHost for location details
+  image: ''
+  source_url: https://www.TroopWebHost.org/Index.aspx?Application_ID=3588
+- title: Donut Ministry
+  badge: Event
+  date: Jan 24 2027 8:00AM
+  description: Join us for Donut Ministry. Log in to TroopWebHost for full details
+    and sign-up.
   location: See TroopWebHost for location details
   image: ''
   source_url: https://www.TroopWebHost.org/Index.aspx?Application_ID=3588
